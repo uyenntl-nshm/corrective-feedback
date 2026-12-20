@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sentence Builder Feedback | Câu ghép &amp; câu phức</title>
+<style>
+/* Lato 2.0 (có đầy đủ dấu tiếng Việt) qua jsDelivr */
+@font-face{font-family:'Lato';font-weight:400;font-style:normal;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/lato-font@3.0.0/fonts/lato-normal/lato-normal.woff2) format('woff2')}
+@font-face{font-family:'Lato';font-weight:400;font-style:italic;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/lato-font@3.0.0/fonts/lato-normal-italic/lato-normal-italic.woff2) format('woff2')}
+@font-face{font-family:'Lato';font-weight:700;font-style:normal;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/lato-font@3.0.0/fonts/lato-bold/lato-bold.woff2) format('woff2')}
+@font-face{font-family:'Lato';font-weight:900;font-style:normal;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/lato-font@3.0.0/fonts/lato-black/lato-black.woff2) format('woff2')}
+
+:root{
+  --ink:#1f1c3d; --muted:#6b6889; --bg:#f6f5fb; --card:#fff; --line:#e5e2f1;
+  --brand:#4a3fb5; --brand-d:#2c2771; --brand-soft:#efecfd; --brand-line:#cdc6f5;
+  --err:#c2410c; --err-soft:#fdeee5; --ok:#0f766e; --ok-soft:#e2f4f0;
+  --warn-soft:#fff6df; --warn-line:#efd38c; --amber:#f2a33a;
+  --c-simple:#b7b3cf; --c-comp:#4a3fb5; --c-cx:#0f9488; --c-cc:#f2a33a;
+  --r:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:'Lato',system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--ink);background:var(--bg);font-size:15px;line-height:1.55}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3,h4{margin:0;line-height:1.25}
+a{color:var(--brand)}
+
+/* Header */
+.top{background:linear-gradient(120deg,var(--brand-d),#43389c);color:#fff;padding:22px 40px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:16px}
+.logo{width:56px;height:56px;border:1.5px solid rgba(255,255,255,.45);border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:17px;letter-spacing:-.5px;white-space:nowrap;flex:none}
+.logo span{color:var(--amber)}
+.top h1{font-size:24px;font-weight:900}
+.top p{margin:3px 0 0;font-size:14px;opacity:.85}
+.badge-top{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);padding:5px 14px;border-radius:999px;font-weight:700;font-size:13px}
+
+main{max-width:1180px;margin:0 auto;padding:30px 28px 40px}
+.page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+.page-head h2{font-size:26px;font-weight:900}
+.page-head p{margin:6px 0 0;color:var(--muted)}
+.head-btns{display:flex;gap:8px;flex-wrap:wrap}
+
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 15px;font-weight:700;cursor:pointer;font-size:14px;transition:.15s}
+.btn:hover{border-color:var(--brand-line);background:var(--brand-soft)}
+.btn:disabled{opacity:.45;cursor:not-allowed;background:#fff}
+.btn-sm{padding:6px 11px;font-size:13px;border-radius:8px}
+.btn-primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn-primary:hover{background:var(--brand-d);border-color:var(--brand-d)}
+.btn-link{background:none;border:none;color:var(--brand);font-weight:700;cursor:pointer;padding:4px}
+.btn-block{width:100%;padding:13px;font-size:15px}
+
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;align-items:start}
+@media (max-width:900px){.grid{grid-template-columns:1fr}.top{padding:18px 20px}main{padding:22px 16px}}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 2px 10px rgba(44,39,113,.05)}
+.card-head{display:flex;justify-content:space-between;align-items:center;padding:20px 24px;border-bottom:1px solid var(--line);gap:10px}
+.card-head h3{font-size:19px;font-weight:900}
+.card-body{padding:20px 24px}
+
+label.lbl,.lbl{display:block;font-weight:700;margin:0 0 7px;font-size:14px}
+.field{margin-bottom:18px}
+.input,textarea.input,select.input{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 13px;background:#fff;outline:none;transition:.15s}
+.input:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+textarea.input{resize:vertical;min-height:90px}
+#essay{min-height:220px}
+.counter{text-align:right;color:var(--muted);font-size:12px;margin-top:4px}
+.hint{color:var(--muted);font-size:12.5px;margin:6px 0 0}
+hr.sep{border:none;border-top:1px solid var(--line);margin:6px 0 18px}
+h4.sub{font-size:16px;font-weight:900;margin-bottom:14px}
+
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg label{display:block;cursor:pointer}
+.seg input{position:absolute;opacity:0}
+.seg span{display:block;text-align:center;border:1px solid var(--line);border-radius:9px;padding:9px;font-weight:700;font-size:13px;color:var(--muted)}
+.seg input:checked+span{background:var(--brand-soft);border-color:var(--brand);color:var(--brand-d)}
+.seg input:focus-visible+span{outline:2px solid var(--brand)}
+
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chk{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;cursor:pointer;background:#fff}
+.chk:has(input:checked){border-color:var(--brand);background:var(--brand-soft)}
+.chk:has(input:disabled){opacity:.5;cursor:not-allowed}
+.chk input{accent-color:var(--brand);margin:0}
+.chk b{font-weight:900;color:var(--brand);font-size:11px}
+
+.row-between{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px}
+.tiny{color:var(--muted);font-size:12px}
+.status{font-size:13px;margin-top:8px;min-height:1px}
+.status.ok{color:var(--ok)} .status.bad{color:var(--err)}
+
+details.box{border:1px solid var(--line);border-radius:12px;margin-top:16px;background:#fff}
+details.box>summary{cursor:pointer;padding:13px 16px;font-weight:900;list-style:none}
+details.box>summary::-webkit-details-marker{display:none}
+details.box>summary::before{content:'▸';display:inline-block;margin-right:8px;transition:.15s;color:var(--brand)}
+details.box[open]>summary::before{transform:rotate(90deg)}
+details.box .inner{padding:0 16px 16px}
+details.box .inner p{font-size:13px;color:var(--muted)}
+
+/* Results */
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);padding:0 18px;overflow-x:auto}
+.tab{background:none;border:none;padding:13px 10px;font-weight:700;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap;font-size:14px}
+.tab.active{color:var(--brand-d);border-bottom-color:var(--brand)}
+.sec{padding:20px 24px;border-bottom:1px solid var(--line)}
+.sec:last-child{border-bottom:none}
+.sec h4{font-size:16px;font-weight:900;margin-bottom:12px}
+
+.empty{text-align:center;padding:80px 30px;color:var(--muted)}
+.empty h3{color:var(--ink);font-size:20px;font-weight:900;margin:18px 0 8px}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13px;color:var(--muted)}
+.stat b{display:block;font-size:28px;font-weight:900;color:var(--brand-d);line-height:1.1}
+.cheer{background:var(--brand-soft);border:1px solid var(--brand-line);border-radius:10px;padding:12px 14px;margin:14px 0 12px}
+.cheer strong{display:block;color:var(--brand-d)}
+.tag{display:inline-block;background:var(--brand-soft);color:var(--brand-d);border-radius:999px;padding:4px 11px;font-size:12px;font-weight:700;margin:0 6px 6px 0}
+.meta{font-size:12.5px;color:var(--muted);margin:6px 0}
+
+.mix{margin-top:14px;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.mix-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.mix-top strong{font-size:14px}
+.bar{display:flex;height:12px;border-radius:999px;overflow:hidden;background:#f0eef7;margin:10px 0 8px}
+.bar i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--muted)}
+.legend span::before{content:'';display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;background:var(--c)}
+
+.essay-box{background:#fbfaff;border:1px solid var(--line);border-radius:10px;padding:16px 18px;font-size:17px;line-height:1.9;white-space:pre-wrap}
+.mark{background:var(--err-soft);color:var(--err);border:none;border-bottom:2px solid var(--err);padding:0 2px;border-radius:3px;cursor:pointer;font:inherit;line-height:inherit}
+.mark sup{font-size:10px;font-weight:900;margin-left:1px}
+.mark.flash,.fb.flash{animation:flash 1.2s}
+@keyframes flash{0%{box-shadow:0 0 0 4px rgba(242,163,58,.6)}100%{box-shadow:0 0 0 0 rgba(242,163,58,0)}}
+
+.fb{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px;scroll-margin-top:20px}
+.fb-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px}
+.fb-head>div{display:flex;align-items:center;gap:8px}
+.num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:6px;background:var(--brand-soft);color:var(--brand-d);font-weight:900;font-size:13px}
+.code{background:var(--brand-soft);color:var(--brand-d);border-radius:999px;padding:2px 10px;font-weight:900;font-size:12px}
+.pair{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:stretch;margin-bottom:10px}
+.pair .yours,.pair .right{border-radius:8px;padding:8px 11px;font-size:14.5px}
+.pair small{display:block;font-size:11px;font-weight:700;opacity:.85;margin-bottom:2px}
+.yours{background:var(--err-soft);color:var(--err)}
+.right{background:var(--ok-soft);color:var(--ok)}
+.pair .arrow{align-self:center;color:var(--muted)}
+.single{background:var(--err-soft);color:var(--err);border-radius:8px;padding:8px 11px;margin-bottom:10px}
+.single small{display:block;font-size:11px;font-weight:700}
+.why{margin:6px 0}
+.vi{font-size:13px;color:var(--muted);margin:4px 0 8px}
+.ex{background:#f5f4fa;border-radius:8px;padding:8px 11px;font-size:14px}
+@media (max-width:560px){.pair{grid-template-columns:1fr}.pair .arrow{transform:rotate(90deg);justify-self:center}.stats{grid-template-columns:1fr 1fr 1fr}}
+
+.steps .step{display:flex;gap:12px;margin-bottom:12px}
+.steps .step .num{flex:none}
+.steps .step strong{display:block}
+.steps .step p{margin:2px 0 0;color:var(--muted);font-size:14px}
+
+.note{background:var(--warn-soft);border:1px solid var(--warn-line);border-radius:10px;padding:11px 14px;font-size:13.5px;margin-bottom:12px}
+.item{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.item.off{opacity:.55}
+.item-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.item-top label{display:flex;gap:8px;align-items:center;font-weight:900;cursor:pointer}
+.item-top input{accent-color:var(--brand);width:16px;height:16px}
+.pill{font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:999px;background:#f1f0f6;color:var(--muted)}
+.pill.in{background:var(--ok-soft);color:var(--ok)}
+.item .loc{font-size:12px;color:var(--muted);margin:3px 0 10px}
+.ig{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ig .full{grid-column:1/-1}
+.ig label{font-size:12px;color:var(--muted);display:block;margin-bottom:3px}
+.ig .input{padding:7px 10px;font-size:13.5px}
+.del{color:var(--err);margin-top:10px}
+
+.prompt-card{background:var(--brand-soft);border:1px solid var(--brand-line);border-radius:10px;padding:11px 14px;margin-bottom:10px;font-size:14px}
+.prompt-card strong{display:block;color:var(--brand-d)}
+.result-box{border-radius:10px;padding:12px 14px;margin-top:12px;font-size:14px}
+.result-box.good{background:var(--ok-soft);color:#0b5650}
+.result-box.mid{background:var(--warn-soft);border:1px solid var(--warn-line)}
+.result-box ul{margin:6px 0 0;padding-left:18px}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+
+/* Lower sections */
+.lower{margin-top:24px}
+.lower details.box{margin-top:0;margin-bottom:14px;border-radius:var(--r)}
+.lower details.box>summary{padding:16px 20px;font-size:15px}
+.tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:0 20px 16px}
+@media (max-width:900px){.tgrid{grid-template-columns:1fr}}
+.tcard{border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.tcard strong{color:var(--brand-d)}
+.tcard p{margin:6px 0 0;font-size:13.5px;color:var(--muted)}
+.tcard .eg{margin-top:8px;font-size:13.5px;background:#f6f5fb;border-radius:8px;padding:7px 10px;color:var(--ink)}
+.tcard .eg em{color:var(--brand);font-style:normal;font-weight:700}
+.src{font-size:12.5px;color:var(--muted);padding:0 20px 18px;margin:0}
+.foot{text-align:center;color:var(--muted);font-size:12.5px;margin-top:18px}
+
+.hidden{display:none!important}
+
+@media print{
+  .top,.page-head,.left,.tabs,.lower,.foot,.card-head .head-actions,.no-print{display:none!important}
+  body{background:#fff}
+  main{padding:0}
+  .grid{display:block}
+  .card{border:none;box-shadow:none}
+  .mark{background:none}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <div class="logo">S<span>+</span>S</div>
+    <div>
+      <h1>Sentence Builder Feedback</h1>
+      <p>Compound &amp; complex sentences · Written corrective feedback · Chapter 10, John Bitchener</p>
+    </div>
+  </div>
+  <div class="badge-top">CEFR A2–B1 · Teacher workspace</div>
+</header>
+
+<main>
+  <div class="page-head">
+    <div>
+      <h2>Phản hồi câu ghép – câu phức</h2>
+      <p>Nhận diện lỗi nối câu, hiểu quy tắc và viết lại — tập trung vào sự tiến bộ của học sinh.</p>
+    </div>
+    <div class="head-btns">
+      <button class="btn" data-open="knowledge">Kiến thức trọng tâm ↓</button>
+      <button class="btn" data-open="theory">Cơ sở lý thuyết ↓</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- LEFT -->
+    <section class="card left">
+      <div class="card-head">
+        <h3>Bài viết của học sinh</h3>
+        <button class="btn-link" id="sampleBtn">Bài mẫu</button>
+      </div>
+      <div class="card-body">
+        <div class="field">
+          <label class="lbl" for="sName">Tên học sinh (không bắt buộc)</label>
+          <input class="input" id="sName" placeholder="Ví dụ: Minh">
+        </div>
+        <div class="field">
+          <label class="lbl" for="task">Đề bài (không bắt buộc)</label>
+          <textarea class="input" id="task" placeholder="Write about your last holiday. Use and, but, so, because, when…"></textarea>
+        </div>
+        <div class="field">
+          <label class="lbl" for="essay">Bài viết tiếng Anh</label>
+          <textarea class="input" id="essay" placeholder="Paste or type your student's writing here..."></textarea>
+          <div class="counter" id="wc">0 từ</div>
+        </div>
+
+        <hr class="sep">
+        <h4 class="sub">Thiết lập phản hồi</h4>
+
+        <div class="field">
+          <span class="lbl">Phạm vi lỗi</span>
+          <div class="seg">
+            <label><input type="radio" name="scope" value="focused" checked><span>Focused CF</span></label>
+            <label><input type="radio" name="scope" value="unfocused"><span>Unfocused CF</span></label>
+          </div>
+          <p class="hint" id="scopeHint">Mặc định chọn tối đa 2 nhóm lỗi ưu tiên, giúp tránh quá tải.</p>
+        </div>
+
+        <div class="field">
+          <span class="lbl">Trọng tâm bài học</span>
+          <p class="hint" style="margin:0 0 9px">Không chọn: tự ưu tiên hai nhóm lỗi nối câu phổ biến nhất đã phát hiện. Có thể chọn tối đa 2 nhóm.</p>
+          <div class="chips" id="focusChips"></div>
+        </div>
+
+        <div class="field">
+          <label class="lbl" for="mode">Hình thức phản hồi</label>
+          <select class="input" id="mode">
+            <option value="dm">Direct + Metalinguistic (khuyến nghị A2–B1)</option>
+            <option value="direct">Direct CF — cung cấp cách sửa</option>
+            <option value="indirect">Indirect CF — chỉ vị trí lỗi</option>
+            <option value="meta">Metalinguistic CF — mã lỗi + gợi ý quy tắc</option>
+          </select>
+          <p class="hint" id="modeHint"></p>
+        </div>
+
+        <div class="field">
+          <label class="lbl" for="lang">Ngôn ngữ giải thích</label>
+          <select class="input" id="lang">
+            <option value="envi">Tiếng Anh đơn giản + Tiếng Việt</option>
+            <option value="en">Tiếng Anh đơn giản</option>
+          </select>
+        </div>
+
+        <button class="btn btn-primary btn-block" id="runBtn">Tạo phản hồi →</button>
+        <div class="status" id="runStatus" role="status"></div>
+        <div class="row-between">
+          <button class="btn btn-sm" id="clearBtn">Xóa bài</button>
+          <span class="tiny">Kiểm tra cục bộ · không gửi dữ liệu</span>
+        </div>
+
+        <details class="box">
+          <summary>Phân tích thêm bằng AI (tùy chọn)</summary>
+          <div class="inner">
+            <p>Bộ dò offline nhận diện một số mẫu lỗi nối câu phổ biến, không hiểu đầy đủ ngữ cảnh. Có thể sao chép prompt để dùng với AI bên ngoài, rồi nhập JSON phản hồi để giáo viên duyệt. Xóa tên và thông tin cá nhân trước khi gửi ra ngoài.</p>
+            <button class="btn btn-sm" id="copyPrompt">Sao chép prompt (không kèm tên)</button>
+            <div class="field" style="margin-top:14px">
+              <label class="lbl" for="aiJson">Dán JSON phản hồi AI</label>
+              <textarea class="input" id="aiJson" placeholder='{"errors":[{"original":"...","correction":"...","category":"RO"}]}'></textarea>
+            </div>
+            <button class="btn btn-sm" id="importAi">Nhập và duyệt lỗi AI</button>
+            <div class="status" id="aiStatus" role="status"></div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- RIGHT -->
+    <section class="card" id="results">
+      <div class="card-head">
+        <h3>Kết quả phản hồi</h3>
+        <div class="head-actions" style="display:flex;gap:8px">
+          <button class="btn btn-sm" id="copyBtn" disabled>Sao chép</button>
+          <button class="btn btn-sm" id="printBtn" disabled>In / PDF</button>
+        </div>
+      </div>
+      <div id="resultsBody">
+        <div class="empty">
+          <svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+            <rect x="34" y="22" width="60" height="78" rx="8" fill="#e7e3fb"/>
+            <rect x="26" y="14" width="60" height="78" rx="8" fill="#f6f4ff" stroke="#cdc6f5" stroke-width="2"/>
+            <rect x="37" y="30" width="38" height="5" rx="2.5" fill="#a69bec"/>
+            <rect x="37" y="42" width="24" height="5" rx="2.5" fill="#f2a33a"/>
+            <rect x="64" y="42" width="11" height="5" rx="2.5" fill="#a69bec"/>
+            <rect x="37" y="54" width="34" height="5" rx="2.5" fill="#a69bec"/>
+            <rect x="37" y="66" width="20" height="5" rx="2.5" fill="#0f9488"/>
+          </svg>
+          <h3>Chưa có bài viết</h3>
+          <p>Nhập bài của học sinh và chọn hình thức phản hồi. Các lỗi nối câu được phát hiện sẽ xuất hiện ở đây.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="lower">
+    <details class="box card" id="knowledge">
+      <summary>Kiến thức trọng tâm: câu ghép &amp; câu phức</summary>
+      <div class="tgrid">
+        <div class="tcard"><strong>Câu đơn · ghép · phức</strong>
+          <p>Câu đơn có 1 mệnh đề độc lập. Câu ghép nối 2 mệnh đề độc lập ngang hàng. Câu phức có 1 mệnh đề chính + ít nhất 1 mệnh đề phụ.</p>
+          <div class="eg">I like tea. · I like tea<em>, but</em> she likes coffee. · I drink tea <em>when</em> I am tired.</div></div>
+        <div class="tcard"><strong>Câu ghép: FANBOYS</strong>
+          <p>for, and, nor, but, or, yet, so. Đặt dấu phẩy trước liên từ khi nối hai mệnh đề độc lập (đặc biệt với but, so).</p>
+          <div class="eg">It was raining<em>, so</em> we stayed home.</div></div>
+        <div class="tcard"><strong>Câu phức: liên từ phụ thuộc</strong>
+          <p>because, although, when, if, while, before, after, until, since… Mệnh đề phụ đứng đầu câu → thêm dấu phẩy. Đứng sau → thường không cần.</p>
+          <div class="eg"><em>When</em> I got home<em>,</em> I cooked dinner. · I cooked dinner <em>when</em> I got home.</div></div>
+        <div class="tcard"><strong>Mệnh đề quan hệ</strong>
+          <p>who / that cho người; which / that cho vật. Đại từ quan hệ đã thay cho danh từ, không lặp lại he / it / them.</p>
+          <div class="eg">The girl <em>who</em> lives next door is kind. · The bike <em>which</em> I bought is red.</div></div>
+        <div class="tcard"><strong>Trạng từ nối</strong>
+          <p>however, therefore, moreover không nối câu bằng dấu phẩy. Dùng dấu chấm hoặc chấm phẩy trước, dấu phẩy sau.</p>
+          <div class="eg">It was cold<em>; however,</em> we went out. · <em>However,</em> we went out.</div></div>
+        <div class="tcard"><strong>3 lỗi kinh điển</strong>
+          <p>Run-on: hai câu dính liền. Comma splice: chỉ dùng dấu phẩy để nối. Fragment: mệnh đề phụ đứng một mình. Thừa liên từ: although…but, because…so.</p>
+          <div class="eg">✗ I was tired, I slept. → ✓ I was tired<em>, so</em> I slept.</div></div>
+      </div>
+    </details>
+
+    <details class="box card" id="theory">
+      <summary>Cơ sở lý thuyết và cách áp dụng Chapter 10</summary>
+      <div class="tgrid">
+        <div class="tcard"><strong>Focused vs. unfocused CF</strong><p>Ưu tiên ít nhóm lỗi giúp học sinh tập trung xử lý thông tin; chế độ toàn diện dùng khi mục tiêu là chỉnh sửa bản thảo. (pp. 208–209, 213–214, 220)</p></div>
+        <div class="tcard"><strong>Direct written CF</strong><p>Đưa câu đã nối đúng cạnh câu sai để người học dễ nhận ra khoảng cách. Không giả định mọi học sinh đều có lợi như nhau. (pp. 217–219, 221)</p></div>
+        <div class="tcard"><strong>Metalinguistic feedback</strong><p>Giải thích vì sao cách nối câu chưa đúng bằng quy tắc ngắn, có ví dụ; kết hợp với dạng đúng khi kiến thức nền còn hạn chế. (pp. 218–219, 221)</p></div>
+        <div class="tcard"><strong>Indirect written CF</strong><p>Chỉ đánh dấu vị trí lỗi; phù hợp khi người học đã biết cấu trúc câu ghép/phức và có thể tự sửa. Khi chưa sửa được, tăng mức hỗ trợ. (pp. 208, 217–218, 221)</p></div>
+        <div class="tcard"><strong>Cognitive processing · Fig. 10.1</strong><p>Định hướng và chú ý → nhận ra khác biệt → hiểu → so sánh với kiến thức đã học → thử cách sửa → củng cố hoặc lặp lại. (pp. 215–216)</p></div>
+        <div class="tcard"><strong>Individual differences · Fig. 10.2</strong><p>Điều chỉnh trọng tâm, độ tường minh, ngôn ngữ và mức hỗ trợ theo kiến thức nền, sở thích, động lực của từng người học. (pp. 216–222)</p></div>
+      </div>
+      <p class="src">Nguồn: Bitchener, J. <em>Written corrective feedback</em> (Chapter 10, pp. 207–225). Cambridge University Press. <a href="https://doi.org/10.1017/9781108589789.011" target="_blank" rel="noopener">DOI: 10.1017/9781108589789.011</a>. Mô hình xử lý nhận thức là đề xuất lý thuyết; bằng chứng so sánh các hình thức phản hồi còn không nhất quán. Việc chọn 2 nhóm, các nhóm lỗi câu ghép – câu phức và cách thiết kế bài luyện là quyết định sư phạm của công cụ, không phải quy định cứng của tác giả.</p>
+    </details>
+  </div>
+
+  <p class="foot">Bộ dò cục bộ dựa trên mẫu lỗi nối câu phổ biến, không chấm điểm CEFR và không thay thế việc đọc, xác minh bài viết của giáo viên.</p>
+</main>
+
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- Categories ---------- */
+const CATS = {
+  RO:    {vi:'Câu chạy (run-on)',          en:'Run-on sentence'},
+  CS:    {vi:'Nối câu bằng dấu phẩy',       en:'Comma splice'},
+  FRAG:  {vi:'Câu không hoàn chỉnh',        en:'Sentence fragment'},
+  CONJ:  {vi:'Liên từ đẳng lập (FANBOYS)',  en:'Coordinating conjunction'},
+  SUB:   {vi:'Liên từ phụ thuộc',           en:'Subordinating conjunction'},
+  DBL:   {vi:'Thừa liên từ',                en:'Double conjunction'},
+  COMMA: {vi:'Dấu phẩy trong câu phức',     en:'Comma in complex sentences'},
+  REL:   {vi:'Mệnh đề quan hệ',             en:'Relative clause'},
+  CONN:  {vi:'Trạng từ nối (however…)',     en:'Linking adverb'},
+  COMB:  {vi:'Câu đơn rời rạc (nên ghép)',  en:'Choppy simple sentences'},
+  OTHER: {vi:'Lỗi ngôn ngữ khác',           en:'Other language issue'}
+};
+const ORDER = Object.keys(CATS);
+const PRIORITY = ['DBL','SUB','REL','FRAG','COMMA','CONN','CS','RO','CONJ','COMB','OTHER'];
+
+const RULES = {
+  RO:{en:'Two complete sentences are joined with no punctuation. Use a full stop, or add a comma + and / but / so.',vi:'Hai câu hoàn chỉnh dính liền nhau. Dùng dấu chấm, hoặc thêm dấu phẩy + and / but / so.',ex:'I love music, so I play the guitar.'},
+  CS:{en:'A comma alone cannot join two sentences. Add and / but / so after the comma (choose the one that fits the meaning), or use a full stop.',vi:'Dấu phẩy không đủ để nối hai câu. Thêm and / but / so sau dấu phẩy (chọn từ hợp nghĩa), hoặc tách thành hai câu.',ex:'It was late, so we went home.'},
+  FRAG:{en:'This part has because / when / although but no main clause, so it cannot stand alone. Join it to another sentence.',vi:'Mệnh đề phụ (because, when, although…) không thể đứng một mình. Hãy nối nó với một mệnh đề chính.',ex:'We stayed inside because it was raining.'},
+  CONJc:{en:'In a compound sentence, put a comma before but or so.',vi:'Trong câu ghép, đặt dấu phẩy trước but hoặc so khi nối hai mệnh đề độc lập.',ex:'She was hungry, so she made a sandwich.'},
+  CONJs:{en:'This short sentence starts with But / So. You can join it to the sentence before with a comma.',vi:'Câu ngắn bắt đầu bằng But / So có thể ghép với câu trước bằng dấu phẩy để thành câu ghép.',ex:'I like tea, but my sister likes coffee.'},
+  SUBb:{en:'Use because + subject + verb. Use because of + a noun.',vi:'because + mệnh đề (chủ ngữ + động từ); because of + danh từ / cụm danh từ.',ex:'We stayed home because it rained. / … because of the rain.'},
+  SUBd:{en:'Use although + subject + verb. Use despite / in spite of + a noun or -ing.',vi:'although + mệnh đề; despite / in spite of + danh từ hoặc V-ing.',ex:'Although it was cold, we swam. / Despite the cold, we swam.'},
+  DBLa:{en:'Use only one linking word: although OR but — not both in one sentence.',vi:'Không dùng although và but trong cùng một câu — chỉ chọn một.',ex:'Although it was late, we kept working. / It was late, but we kept working.'},
+  DBLb:{en:'Use only one linking word: because OR so — not both in one sentence.',vi:'Không dùng because và so cùng lúc — chỉ chọn một.',ex:'Because I was ill, I stayed home. / I was ill, so I stayed home.'},
+  COMMA:{en:'When a sentence starts with when / if / because / although…, put a comma after that first clause.',vi:'Khi mệnh đề phụ đứng đầu câu, đặt dấu phẩy sau mệnh đề đó.',ex:'When I got home, I cooked dinner.'},
+  RELw:{en:'Use who (or that) for people, not which.',vi:'Dùng who (hoặc that) cho người, không dùng which.',ex:'She is the teacher who helps me.'},
+  RELt:{en:'Use which (or that) for things, not who.',vi:'Dùng which (hoặc that) cho vật, không dùng who.',ex:'This is the book which I like.'},
+  RELr:{en:'Who / which / that already replaces the noun. Do not add it / he / she / them again.',vi:'who / which / that đã thay cho danh từ — không lặp lại it / he / she / them.',ex:'This is the phone which I bought last week.'},
+  CONNs:{en:'Put a comma after however / therefore at the start of a sentence.',vi:'Đặt dấu phẩy sau however / therefore khi đứng đầu câu.',ex:'However, the test was easy.'},
+  CONNm:{en:'However / therefore cannot join two sentences with a comma. Use a semicolon (or full stop) before it and a comma after it.',vi:'However / therefore không nối hai mệnh đề bằng dấu phẩy. Dùng dấu chấm phẩy (hoặc dấu chấm) trước và dấu phẩy sau.',ex:'It was cold; however, we went out.'},
+  COMB:{en:'These two short sentences are connected. Join them with and / but / so / because to make one longer sentence.',vi:'Hai câu đơn ngắn có liên quan — hãy ghép bằng and / but / so / because để câu văn mạch lạc hơn.',ex:'I have a cat, and it is very small.'},
+  OTHER:{en:'Check this part again.',vi:'Kiểm tra lại phần này.',ex:''}
+};
+
+const PRACTICE = {
+  RO:'Write 3 sentences about your weekend. Each sentence has two ideas joined with , and / , but / , so.',
+  CS:'Write 3 compound sentences about your school. Use a comma + and / but / so — never a comma alone.',
+  FRAG:'Write 3 sentences with because / when / although. Each one must also have a main clause.',
+  CONJ:'Write 3 sentences about your family using , but and , so.',
+  SUB:'Write 2 sentences with because + clause and 2 sentences with because of + noun.',
+  DBL:'Write 2 sentences with although and 2 sentences with but. Do not use both in one sentence.',
+  COMMA:'Write 3 sentences that START with When / If / Because. Put a comma after the first clause.',
+  REL:'Describe 3 people or things in your home using who / which / that.',
+  CONN:'Write 2 pairs of ideas joined with ; however, or ; therefore,.',
+  COMB:'Write 4 short sentences about your hobby, then join them into 2 longer sentences.',
+  OTHER:'Write 3 new sentences using the corrected forms.'
+};
+const MODE_HINT = {
+  dm:'Nêu cách nối câu đúng và giải thích quy tắc ngắn, dễ hiểu.',
+  direct:'Chỉ đưa câu đã sửa, không giải thích quy tắc.',
+  indirect:'Chỉ đánh dấu vị trí; học sinh tự tìm cách nối câu.',
+  meta:'Đưa mã lỗi và gợi ý quy tắc; học sinh tự viết lại câu.'
+};
+
+/* ---------- Lexicon ---------- */
+const BASE = ('be go like love want play eat see get make take come live work study visit stay buy think feel need watch read write enjoy help walk swim run sleep know say tell give find leave bring start finish cook listen talk meet become begin forget remember decide try hope look use open call wait travel learn teach clean wash drive ride sing dance draw rain snow arrive move carry miss lose win pay sit stand speak understand spend send stop plan cry laugh smile hate prefer drink fly fall catch build break grow keep show hear let put cut wear sell rest relax prepare practise practice want ask answer love join go').split(' ');
+const IRREG = ("am is are was were been being will would can could should must may might shall have has had do does did done don't doesn't didn't can't couldn't won't wouldn't isn't aren't wasn't weren't went gone ate eaten saw seen got made took taken came thought felt knew known said told gave given found left brought began begun forgot swam ran slept met became sang drew rode drove lost won paid sat stood spoke understood spent sent bought taught drank flew fell caught built broke grew kept showed heard wore sold").split(' ');
+const VERBS = new Set(IRREG);
+BASE.forEach(v => {
+  VERBS.add(v);
+  if (/[^aeiou]y$/.test(v)) VERBS.add(v.slice(0,-1)+'ies');
+  else if (/(s|sh|ch|x|o)$/.test(v)) VERBS.add(v+'es');
+  else VERBS.add(v+'s');
+});
+const isVerb = w => VERBS.has(w) || (w.length > 4 && /ed$/.test(w));
+const PRON = new Set(['i','you','he','she','we','they','it']);
+const DET = new Set(['my','our','his','her','their','your','the']);
+const FUNC = new Set(['and','but','so','or','to','of','in','on','at','a','an','the','very','too','not','with','for','because','when','if']);
+const SUBORD = new Set(['although','though','because','when','while','if','since','before','after','unless','until','whenever','once']);
+const EXCL_PREV = new Set(('and but so or yet nor for because although though when while if since before after unless until that which who whom whose where what why how of to in on at with from about by into than as think thought know knew hope say said says believe feel felt guess sure mean wish see saw hear heard tell told show find found let make made').split(' '));
+const SKIP_AFTER_COMMA = new Set(('and but so or yet nor for however therefore which who that because although though when if while since before after unless until then too also').split(' '));
+const PERSON = 'man|woman|men|women|boy|girl|boys|girls|friend|friends|teacher|teachers|person|people|student|students|doctor|mother|father|mom|mum|dad|brother|sister|children|child|kid|kids|owner|neighbou?r|aunt|uncle|grandmother|grandfather|grandma|grandpa|cousin|singer|player|guy|lady|baby';
+const THING = 'book|books|film|films|movie|movies|house|car|phone|place|city|town|school|bag|bike|game|games|song|songs|restaurant|shop|park|hotel|room|computer|food|dish|toy|present|gift|picture|photo|photos|village|beach|lake|museum|cafe|café|dress|shirt|jacket|table|chair|cake|letter';
+
+function tokens(text, off){
+  const out = []; const re = /[A-Za-z’']+/g; let m;
+  while ((m = re.exec(text))) out.push({w:m[0], lw:m[0].toLowerCase().replace(/’/g,"'"), s:off+m.index, e:off+m.index+m[0].length});
+  return out;
+}
+function splitSentences(text){
+  const out = []; const re = /[^.!?\n]+[.!?]*/g; let m;
+  while ((m = re.exec(text))){
+    const raw = m[0]; const lead = raw.length - raw.trimStart().length; const t = raw.trim();
+    if (!/[A-Za-z]/.test(t)) continue;
+    const s = m.index + lead;
+    out.push({text:t, s, e:s+t.length, toks:tokens(t, s)});
+  }
+  return out;
+}
+function subjAt(T, j){
+  const t = T[j]; if (!t) return 0;
+  if (PRON.has(t.lw) && T[j+1] && isVerb(T[j+1].lw)) return 1;
+  if (DET.has(t.lw) && T[j+1] && !isVerb(T[j+1].lw) && !FUNC.has(T[j+1].lw) && T[j+2] && isVerb(T[j+2].lw)) return 2;
+  return 0;
+}
+const lowerFirst = s => /^I\b/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1);
+const stripEnd = s => s.replace(/[.!?]+$/,'');
+const tidy = s => s.replace(/\s+,/g, ',').replace(/\s{2,}/g,' ').replace(/,,/g,',').trim();
+
+/* ---------- Detector ---------- */
+function detect(text){
+  const found = [];
+  const add = (cat, rule, s, e, corr, extra={}) => {
+    if (e <= s) return;
+    const R = RULES[rule];
+    found.push({cat, start:s, end:e, orig:text.slice(s,e), corr, en:R.en, vi:R.vi, ex:R.ex, source:'offline', accepted:true, ...extra});
+  };
+  const sents = splitSentences(text);
+  const combUsed = new Set();
+
+  // Relative clauses (whole text)
+  let m, re;
+  re = new RegExp(`\\b(?:${PERSON})\\s+(which)\\b`, 'gi');
+  while ((m = re.exec(text))){ const s = m.index + m[0].length - 5; add('REL','RELw', s, s+5, matchCase(m[1],'who'), {dispO:m[0], dispC:m[0].slice(0,-5)+'who'}); }
+  re = new RegExp(`\\b(?:${THING})\\s+(who)\\b`, 'gi');
+  while ((m = re.exec(text))){ const s = m.index + m[0].length - 3; add('REL','RELt', s, s+3, 'which', {dispO:m[0], dispC:m[0].slice(0,-3)+'which'}); }
+  re = /\b(which|that)\s+(it)\s+(?=(?:is|was|are|were|has|had)\b)/gi;
+  while ((m = re.exec(text))){ const s = m.index + m[1].length; const e = m.index + m[0].length - 1; const nx = (text.slice(m.index+m[0].length).match(/^[A-Za-z’']+/)||[''])[0]; add('REL','RELr', s, e, '', {dispO:`${m[1]} it ${nx}`, dispC:`${m[1]} ${nx}`}); }
+  re = /\bwho\s+(he|she|they)\s+(?=(?:is|was|are|were|has|have|lives|works|live|work)\b)/gi;
+  while ((m = re.exec(text))){ const s = m.index + 3; const e = m.index + m[0].length - 1; add('REL','RELr', s, e, '', {dispO:m[0].trim(), dispC:'who'}); }
+  re = /\b(which|that)\s+(i|you|he|she|we|they)\s+([A-Za-z’']+)\s+(it|them)\b/gi;
+  while ((m = re.exec(text))){ if (!isVerb(m[3].toLowerCase())) continue; const e = m.index + m[0].length; const s = e - m[4].length - 1; add('REL','RELr', s, e, '', {dispO:m[0], dispC:m[0].slice(0, m[0].length - m[4].length - 1)}); }
+
+  sents.forEach((S, k) => {
+    const T = S.toks; if (!T.length) return;
+    const st = S.text, off = S.s;
+    const first = T[0].lw;
+    const startsSub = SUBORD.has(first) || (first === 'even' && T[1] && T[1].lw === 'though');
+    const isQ = /\?$/.test(st);
+    const prevS = sents[k-1];
+
+    // DBL: although ... but
+    let mm = /\b(although|though)\b[^.!?]*?\b(but)\b\s*/i.exec(st);
+    if (mm){
+      const bi = mm.index + mm[0].toLowerCase().lastIndexOf('but');
+      const pre = st.slice(0, bi).trimEnd();
+      const endL = mm.index + mm[0].length;
+      if (pre.endsWith(',')) add('DBL','DBLa', off+bi, off+endL, '', {dispO:st, dispC:tidy(st.slice(0,bi)+st.slice(endL))});
+      else add('DBL','DBLa', off+pre.length, off+endL, ', ', {dispO:st, dispC:tidy(pre+', '+st.slice(endL))});
+    }
+    // DBL: because ... so
+    mm = /\bbecause\b[^.!?]*?\b(so)\b\s+(?=(?:i|you|he|she|we|they|it|my|our|his|her|their|the)\b)/i.exec(st);
+    if (mm){
+      const bi = mm.index + mm[0].toLowerCase().lastIndexOf('so');
+      const pre = st.slice(0, bi).trimEnd();
+      const endL = mm.index + mm[0].length;
+      if (pre.endsWith(',')) add('DBL','DBLb', off+bi, off+endL, '', {dispO:st, dispC:tidy(st.slice(0,bi)+st.slice(endL))});
+      else add('DBL','DBLb', off+pre.length, off+endL, ', ', {dispO:st, dispC:tidy(pre+', '+st.slice(endL))});
+    }
+    // SUB: because of + clause
+    re = /\bbecause of\s+(?=(?:i|you|he|she|we|they)\s|it\s+(?:is|was)\b)/gi;
+    while ((mm = re.exec(st))){ add('SUB','SUBb', off+mm.index, off+mm.index+mm[0].length, matchCase(mm[0],'because '), {dispO:st.slice(mm.index).split(/\s+/).slice(0,5).join(' '), dispC:'because '+st.slice(mm.index+mm[0].length).split(/\s+/).slice(0,3).join(' ')}); }
+    // SUB: despite + clause
+    re = /\b(despite|in spite of)\s+(?=(?:i|you|he|she|we|they|it)\s+([A-Za-z’']+))/gi;
+    while ((mm = re.exec(st))){ if (!isVerb((mm[2]||'').toLowerCase())) continue; add('SUB','SUBd', off+mm.index, off+mm.index+mm[0].length, matchCase(mm[0],'although '), {dispO:st.slice(mm.index).split(/\s+/).slice(0,5).join(' '), dispC:matchCase(mm[0],'although ')+st.slice(mm.index+mm[0].length).split(/\s+/).slice(0,3).join(' ')}); }
+
+    // CONN at start
+    mm = /^(However|Therefore|Moreover|Besides|In addition|As a result)(?=\s)/i.exec(st);
+    if (mm) add('CONN','CONNs', off, off+mm[0].length, mm[0]+',', {dispO:st.split(/\s+/).slice(0,4).join(' '), dispC:mm[0]+', '+st.slice(mm[0].length).trim().split(/\s+/).slice(0,3).join(' ')});
+    // CONN mid
+    re = /,\s*(however|therefore)\b\s*,?\s*(?=[A-Za-z])/gi;
+    while ((mm = re.exec(st))){ const nxt = st.slice(mm.index+mm[0].length).split(/\s+/)[0]; add('CONN','CONNm', off+mm.index, off+mm.index+mm[0].length, '; '+mm[1].toLowerCase()+', ', {dispO:mm[0].trim()+' '+nxt, dispC:'; '+mm[1].toLowerCase()+', '+nxt}); }
+
+    if (startsSub && !isQ){
+      const subLen = first === 'even' ? 2 : 1;
+      let fv = -1; for (let j = subLen; j < T.length; j++){ if (isVerb(T[j].lw)){ fv = j; break; } }
+      let fnd = -1;
+      if (fv >= 0){ for (let j = fv+1; j < T.length; j++){ if (subjAt(T,j) && !EXCL_PREV.has(T[j-1].lw)){ fnd = j; break; } } }
+      const ci = st.indexOf(',');
+      if (fnd >= 0){
+        const pv = T[fnd-1];
+        const gap = text.slice(pv.e, T[fnd].s);
+        if (!/[,;:]/.test(gap) && (ci < 0 || off+ci > T[fnd].s)){
+          add('COMMA','COMMA', pv.s, pv.e, pv.w+',', {dispO:pv.w+' '+T[fnd].w, dispC:pv.w+', '+T[fnd].w});
+        }
+      } else if (ci < 0){
+        const body = stripEnd(st);
+        const joiner = (first === 'although' || first === 'though' || first === 'even') ? ', ' : ' ';
+        if (prevS && /\.$/.test(prevS.text)){
+          const comb = stripEnd(prevS.text) + joiner + lowerFirst(st);
+          add('FRAG','FRAG', S.s, S.s+body.length, lowerFirst(body), {dispO:prevS.text+' '+st, dispC:comb});
+        } else {
+          add('FRAG','FRAG', S.s, S.s+body.length, body+', [main clause]', {dispO:st, dispC:body+', + main clause (e.g. I stayed home).'});
+        }
+      }
+    }
+
+    if (!startsSub && !isQ){
+      // Comma splice
+      const reC = /,/g; let c;
+      while ((c = reC.exec(st))){
+        const absC = off + c.index;
+        const j = T.findIndex(t => t.s > absC); if (j < 0) continue;
+        if (SKIP_AFTER_COMMA.has(T[j].lw)) continue;
+        const L = subjAt(T, j); if (!L) continue;
+        const before = T.filter(t => t.e <= absC);
+        if (before.length < 2 || !before.some(t => isVerb(t.lw))) continue;
+        if (SUBORD.has(before[0].lw)) continue;
+        const nx = T[j];
+        add('CS','CS', absC, nx.e, ', and '+nx.w, {dispO:before.slice(-2).map(t=>t.w).join(' ')+', '+T.slice(j,j+L+1).map(t=>t.w).join(' '), dispC:before.slice(-2).map(t=>t.w).join(' ')+', and '+T.slice(j,j+L+1).map(t=>t.w).join(' ')});
+        break;
+      }
+      // Run-on
+      for (let j = 3; j < T.length; j++){
+        const t = T[j];
+        if (!PRON.has(t.lw) || subjAt(T,j) !== 1) continue;
+        const pv = T[j-1];
+        if (!/^\s+$/.test(text.slice(pv.e, t.s))) continue;
+        if (EXCL_PREV.has(pv.lw) || PRON.has(pv.lw) || VERBS.has(pv.lw)) continue;
+        if (!T.slice(0, j).some(x => isVerb(x.lw))) continue;
+        add('RO','RO', pv.s, t.e, pv.w+', and '+t.w, {dispO:T.slice(Math.max(0,j-2), j+2).map(x=>x.w).join(' '), dispC:T.slice(Math.max(0,j-2), j).map(x=>x.w).join(' ')+', and '+T.slice(j, j+2).map(x=>x.w).join(' ')});
+        break;
+      }
+    }
+
+    // CONJ: missing comma before but / so
+    re = /([A-Za-z’']+)(\s+)(but|so)\s+(?=(?:i|you|he|she|we|they|it|my|our|his|her|their)\s)/gi;
+    while ((mm = re.exec(st))){
+      const wEnd = off + mm.index + mm[1].length;
+      if (/^(and|or|not|and)$/i.test(mm[1])) continue;
+      const beforeT = T.filter(t => t.e <= wEnd);
+      if (beforeT.length < 2 || !beforeT.some(t => isVerb(t.lw))) continue;
+      const j = T.findIndex(t => t.s > off + mm.index + mm[0].length - 1);
+      if (j < 0 || !subjAt(T, j)) continue;
+      add('CONJ','CONJc', off+mm.index, off+mm.index+mm[1].length+mm[2].length+mm[3].length, mm[1]+', '+mm[3], {dispO:mm[1]+' '+mm[3]+' '+T[j].w, dispC:mm[1]+', '+mm[3]+' '+T[j].w});
+    }
+    // CONJ: short sentence starting with But / So
+    if ((first === 'but' || first === 'so') && prevS && /\.$/.test(prevS.text) && prevS.toks.length <= 10 && T.length <= 10){
+      add('CONJ','CONJs', T[0].s, T[0].e, T[0].lw, {dispO:prevS.text+' '+st, dispC:stripEnd(prevS.text)+', '+lowerFirst(st)});
+    }
+    // COMB: two short simple sentences
+    if (prevS && !combUsed.has(k-1) && prevS.toks.length <= 6 && T.length <= 6 && /\.$/.test(prevS.text) && /\.$/.test(st)
+        && ['i','he','she','it','we','they','this','there'].includes(first)
+        && !SUBORD.has(prevS.toks[0].lw) && !['but','so','and','however'].includes(prevS.toks[0].lw)){
+      combUsed.add(k);
+      add('COMB','COMB', T[0].s, T[0].e, lowerFirst(T[0].w), {dispO:prevS.text+' '+st, dispC:stripEnd(prevS.text)+', and '+lowerFirst(st)});
+    }
+  });
+
+  return resolve(found);
+}
+function matchCase(src, rep){ return /^[A-Z]/.test(src) ? rep.charAt(0).toUpperCase()+rep.slice(1) : rep; }
+function resolve(list){
+  const sorted = [...list].sort((a,b) => (PRIORITY.indexOf(a.cat) - PRIORITY.indexOf(b.cat)) || (a.start - b.start));
+  const kept = [];
+  for (const e of sorted){ if (!kept.some(k => e.start < k.end && k.start < e.end)) kept.push(e); }
+  return kept.sort((a,b) => a.start - b.start);
+}
+
+/* ---------- Sentence mix ---------- */
+function classify(S){
+  const T = S.toks; let cx = false, cp = false;
+  T.forEach((t, j) => {
+    if (['because','although','though','when','while','if','unless','whenever','who','which','whose'].includes(t.lw)) cx = true;
+    if (['before','after','since','until'].includes(t.lw) && subjAt(T, j+1)) cx = true;
+    if (['and','but','so','or','yet'].includes(t.lw) && subjAt(T, j+1)) cp = true;
+  });
+  if (/[;]/.test(S.text) || /,\s*(and|but|so|or|yet)\s/i.test(S.text)) cp = cp || /;|,\s*(and|but|so|or|yet)\s+\w+\s+\w+/i.test(S.text);
+  return cx && cp ? 'cc' : cx ? 'cx' : cp ? 'comp' : 'simple';
+}
+function mixOf(text){
+  const r = {simple:0, comp:0, cx:0, cc:0, total:0};
+  splitSentences(text).forEach(S => { r[classify(S)]++; r.total++; });
+  return r;
+}
+function mixHTML(mx, title){
+  const pct = k => mx.total ? (mx[k]/mx.total*100) : 0;
+  const varied = mx.total ? Math.round((mx.comp+mx.cx+mx.cc)/mx.total*100) : 0;
+  return `<div class="mix">
+    <div class="mix-top"><strong>${esc(title)}</strong><span class="tiny">${mx.total} sentences · ${varied}% compound/complex</span></div>
+    <div class="bar">${['simple','comp','cx','cc'].map(k => `<i style="width:${pct(k)}%;background:var(--c-${k==='comp'?'comp':k==='cx'?'cx':k==='cc'?'cc':'simple'})"></i>`).join('')}</div>
+    <div class="legend">
+      <span style="--c:var(--c-simple)">Simple · đơn: ${mx.simple}</span>
+      <span style="--c:var(--c-comp)">Compound · ghép: ${mx.comp}</span>
+      <span style="--c:var(--c-cx)">Complex · phức: ${mx.cx}</span>
+      <span style="--c:var(--c-cc)">Compound-complex: ${mx.cc}</span>
+    </div></div>`;
+}
+
+/* ---------- State & UI ---------- */
+const state = {text:'', errors:[], ran:false, tab:'student', nextId:1};
+const els = {essay:$('#essay'), name:$('#sName'), task:$('#task'), mode:$('#mode'), lang:$('#lang'), body:$('#resultsBody')};
+
+const chipsBox = $('#focusChips');
+chipsBox.innerHTML = ORDER.map(c => `<label class="chk"><input type="checkbox" value="${c}"><b>${c}</b>${esc(CATS[c].vi)}</label>`).join('');
+chipsBox.addEventListener('change', () => {
+  const sel = $$('#focusChips input:checked');
+  $$('#focusChips input').forEach(i => { i.disabled = !i.checked && sel.length >= 2; });
+  rerender();
+});
+
+const wc = () => { const n = els.essay.value.trim().split(/\s+/).filter(Boolean).length; $('#wc').textContent = n + ' từ'; return n; };
+els.essay.addEventListener('input', wc);
+const setModeHint = () => $('#modeHint').textContent = MODE_HINT[els.mode.value];
+setModeHint();
+els.mode.addEventListener('change', () => { setModeHint(); rerender(); });
+els.lang.addEventListener('change', rerender);
+$$('input[name=scope]').forEach(r => r.addEventListener('change', () => {
+  $('#scopeHint').textContent = scope() === 'focused' ? 'Mặc định chọn tối đa 2 nhóm lỗi ưu tiên, giúp tránh quá tải.' : 'Hiển thị tất cả lỗi được chấp nhận — phù hợp khi chỉnh sửa bản thảo hoàn chỉnh.';
+  rerender();
+}));
+const scope = () => $('input[name=scope]:checked').value;
+function rerender(){ if (state.ran) render(); }
+
+$$('[data-open]').forEach(b => b.addEventListener('click', () => { const d = document.getElementById(b.dataset.open); d.open = true; d.scrollIntoView({behavior:'smooth', block:'start'}); }));
+
+$('#sampleBtn').addEventListener('click', () => {
+  els.task.value = 'Write about your last holiday. Use and, but, so, because, when, who / which.';
+  els.essay.value = 'Last summer I went to Da Lat with my family. It was cold. We liked it. Although the weather was cold, but we visited many places. We stayed in a hotel which it was near the lake. The owner was a woman which was very kind. My sister was happy she took many photos. We bought warm jackets. Because it rained every afternoon. When we got home we drank hot chocolate. The food was delicious, my brother ate a lot. I was tired so I slept on the bus. However I enjoyed the trip. I love Da Lat I want to go back next year.';
+  wc(); els.essay.focus();
+});
+$('#clearBtn').addEventListener('click', () => {
+  els.essay.value = ''; els.name.value = ''; els.task.value = ''; wc();
+  state.ran = false; state.errors = [];
+  $('#copyBtn').disabled = $('#printBtn').disabled = true;
+  els.body.innerHTML = document.querySelector('#emptyTpl').innerHTML;
+  setStatus('#runStatus', '');
+});
+$('#runBtn').addEventListener('click', () => {
+  const t = els.essay.value;
+  if (!t.trim()){ setStatus('#runStatus', 'Hãy nhập bài viết của học sinh trước.', 'bad'); return; }
+  state.text = t;
+  state.errors = detect(t).map(e => ({...e, id: state.nextId++}));
+  state.ran = true; state.tab = 'student';
+  $('#copyBtn').disabled = $('#printBtn').disabled = false;
+  setStatus('#runStatus', `Đã phát hiện ${state.errors.length} mục nghi vấn. Giáo viên nên kiểm tra ở tab “Giáo viên kiểm tra”.`, 'ok');
+  render();
+  if (window.innerWidth < 900) $('#results').scrollIntoView({behavior:'smooth'});
+});
+function setStatus(sel, msg, kind){ const el = $(sel); el.textContent = msg; el.className = 'status' + (kind ? ' '+kind : ''); }
+
+/* Focus logic */
+function focusCats(){
+  const chosen = $$('#focusChips input:checked').map(i => i.value);
+  const acc = state.errors.filter(e => e.accepted);
+  if (scope() === 'unfocused') return [...new Set(acc.map(e => e.cat))].sort((a,b) => ORDER.indexOf(a)-ORDER.indexOf(b));
+  if (chosen.length) return chosen;
+  const cnt = {}; acc.forEach(e => cnt[e.cat] = (cnt[e.cat]||0) + 1);
+  return Object.keys(cnt).sort((a,b) => (cnt[b]-cnt[a]) || (ORDER.indexOf(a)-ORDER.indexOf(b))).slice(0,2);
+}
+function feedbackItems(){
+  const f = focusCats();
+  return state.errors.filter(e => e.accepted && (scope() === 'unfocused' || f.includes(e.cat))).sort((a,b) => a.start-b.start);
+}
+
+/* ---------- Render ---------- */
+function render(){
+  els.body.innerHTML = `
+    <nav class="tabs" aria-label="Kết quả">
+      <button class="tab" data-tab="student">Phản hồi học sinh</button>
+      <button class="tab" data-tab="teacher">Giáo viên kiểm tra</button>
+      <button class="tab" data-tab="practice">Viết lại &amp; luyện tập</button>
+    </nav><div id="tabBody"></div>`;
+  $$('.tab').forEach(b => {
+    b.classList.toggle('active', b.dataset.tab === state.tab);
+    b.addEventListener('click', () => { state.tab = b.dataset.tab; render(); });
+  });
+  ({student:renderStudent, teacher:renderTeacher, practice:renderPractice})[state.tab]();
+}
+
+const showVi = () => els.lang.value === 'envi';
+const dispC = e => (e.dispC ?? e.corr) === '' ? '(remove)' : (e.dispC ?? e.corr);
+const dispO = e => e.dispO || e.orig;
+
+function renderStudent(){
+  const items = feedbackItems(); const fc = focusCats(); const mode = els.mode.value;
+  const words = state.text.trim().split(/\s+/).filter(Boolean).length;
+  const accepted = state.errors.filter(e => e.accepted).length;
+  const held = accepted - items.length;
+  const name = els.name.value.trim();
+  const modeName = {dm:'Direct + Metalinguistic CF', direct:'Direct CF', indirect:'Indirect CF', meta:'Metalinguistic CF'}[mode];
+  const numOf = new Map(items.map((e,i) => [e.id, i+1]));
+
+  // Essay with marks
+  let html = '', pos = 0;
+  items.forEach(e => {
+    html += esc(state.text.slice(pos, e.start));
+    const n = numOf.get(e.id);
+    const sup = mode === 'meta' ? e.cat : mode === 'indirect' ? '' : n;
+    html += `<button class="mark" data-id="${e.id}" aria-label="Error ${n}">${esc(state.text.slice(e.start, e.end))}${sup !== '' ? `<sup>${esc(sup)}</sup>` : ''}</button>`;
+    pos = e.end;
+  });
+  html += esc(state.text.slice(pos));
+
+  const cards = items.map(e => {
+    const n = numOf.get(e.id);
+    const head = `<div class="fb-head"><div><span class="num">${n}</span><strong>${esc(CATS[e.cat].en)}</strong></div>${mode !== 'direct' ? `<span class="code">${e.cat}</span>` : ''}</div>`;
+    const vi = showVi() && e.vi ? `<p class="vi">${esc(e.vi)}</p>` : '';
+    const ex = e.ex ? `<div class="ex"><strong>Example:</strong> ${esc(e.ex)}</div>` : '';
+    let body;
+    if (mode === 'dm') body = `<div class="pair"><div class="yours"><small>Your writing</small>${esc(dispO(e))}</div><div class="arrow">→</div><div class="right"><small>Better sentence</small>${esc(dispC(e))}</div></div><p class="why"><strong>Why?</strong> ${esc(e.en)}</p>${vi}${ex}`;
+    else if (mode === 'direct') body = `<div class="pair"><div class="yours"><small>Your writing</small>${esc(dispO(e))}</div><div class="arrow">→</div><div class="right"><small>Better sentence</small>${esc(dispC(e))}</div></div>`;
+    else if (mode === 'indirect') body = `<div class="single"><small>Look again</small>${esc(dispO(e))}</div><p class="why">Something is not quite right here. Can you rewrite this part?</p>${showVi() ? '<p class="vi">Hãy đọc lại và tự viết lại phần này.</p>' : ''}`;
+    else body = `<div class="single"><small>Your writing</small>${esc(dispO(e))}</div><p class="why"><strong>Hint:</strong> ${esc(e.en)}</p>${vi}${ex}`;
+    return `<article class="fb" id="card-${e.id}">${head}${body}</article>`;
+  }).join('');
+
+  const cheer = items.length
+    ? `<strong>Great effort${name ? ', '+esc(name) : ''}!</strong>Let’s focus on joining your ideas correctly. Read the marked parts and try a new version.`
+    : `<strong>Excellent${name ? ', '+esc(name) : ''}!</strong>No focus errors were found. Try to use more compound and complex sentences next time.`;
+
+  $('#tabBody').innerHTML = `
+    <div class="sec">
+      <div class="stats">
+        <div class="stat"><b>${words}</b>Words</div>
+        <div class="stat"><b>${items.length}</b>Items to review</div>
+        <div class="stat"><b>${fc.length}</b>Focus areas</div>
+      </div>
+      ${mixHTML(mixOf(state.text), 'Sentence mix · Các loại câu trong bài')}
+      <div class="cheer">${cheer}</div>
+      <div>${fc.map(c => `<span class="tag">${c} · ${esc(CATS[c].en)}</span>`).join('')}</div>
+      <p class="meta">${modeName} · ${scope() === 'focused' ? 'Focused' : 'Unfocused'} feedback${held > 0 && scope() === 'focused' ? ` · ${held} other candidate item(s) held for later` : ''}</p>
+      ${els.task.value.trim() ? `<p style="margin:8px 0 0"><strong>Task:</strong> ${esc(els.task.value.trim())}</p>` : ''}
+    </div>
+    <div class="sec">
+      <h4>Notice: Your writing</h4>
+      <div class="essay-box">${html}</div>
+      <p class="hint">Marked text = a possible error to review with your teacher. Select a mark to see its feedback.</p>
+    </div>
+    ${items.length ? `<div class="sec"><h4>Understand the feedback</h4>${cards}</div>` : ''}
+    <div class="sec steps">
+      <h4>Try again</h4>
+      <div class="step"><span class="num">1</span><div><strong>Notice &amp; understand</strong><p>Look at the marked parts. Where does one idea end and the next begin? Which linking word fits?</p></div></div>
+      <div class="step"><span class="num">2</span><div><strong>Revise</strong><p>Write the text again. Join or separate the sentences correctly yourself.</p></div></div>
+      <div class="step"><span class="num">3</span><div><strong>Use it in new writing</strong><p>Write new compound and complex sentences with the same pattern.</p></div></div>
+      <button class="btn btn-primary no-print" id="startRev">Start revision →</button>
+    </div>`;
+
+  $$('.mark').forEach(b => b.addEventListener('click', () => {
+    const c = document.getElementById('card-'+b.dataset.id);
+    if (c){ c.scrollIntoView({behavior:'smooth', block:'center'}); c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash'); }
+  }));
+  $('#startRev').addEventListener('click', () => { state.tab = 'practice'; render(); $('#results').scrollIntoView({behavior:'smooth'}); });
+}
+
+const catOptions = sel => ORDER.map(c => `<option value="${c}"${c === sel ? ' selected' : ''}>${c} · ${esc(CATS[c].vi)}</option>`).join('');
+const srcName = s => ({offline:'Bộ dò offline', ai:'AI (cần duyệt)', manual:'Giáo viên thêm'})[s] || s;
+
+function renderTeacher(){
+  const fc = focusCats();
+  const inFb = new Set(feedbackItems().map(e => e.id));
+  const list = [...state.errors].sort((a,b) => a.start-b.start);
+  const acc = state.errors.filter(e => e.accepted).length;
+  $('#tabBody').innerHTML = `
+    <div class="sec">
+      <h4>Duyệt lỗi trước khi gửi</h4>
+      <div class="note">Bộ dò dựa trên quy tắc, không hiểu đầy đủ ý định người viết. Các mục là lỗi <strong>nghi vấn</strong> cần xác minh — đặc biệt với lỗi nối câu, nhiều cách sửa có thể cùng đúng (and / but / so / dấu chấm). Bỏ chọn mục sai, sửa giải thích hoặc thêm lỗi bị bỏ sót. ${acc} mục đang được chấp nhận.</div>
+      <div style="margin-bottom:10px">${fc.map(c => `<span class="tag">${c} · ${esc(CATS[c].en)}</span>`).join('')}</div>
+      ${list.length ? list.map(e => `
+        <div class="item${e.accepted ? '' : ' off'}" data-id="${e.id}">
+          <div class="item-top">
+            <label><input type="checkbox" data-f="accepted"${e.accepted ? ' checked' : ''}>${esc(e.orig.trim() || e.orig)}</label>
+            <span class="pill${inFb.has(e.id) ? ' in' : ''}">${inFb.has(e.id) ? 'Trong phản hồi' : e.accepted ? 'Để sau' : 'Đã bỏ'}</span>
+          </div>
+          <div class="loc">Vị trí ${e.start} · ${srcName(e.source)}</div>
+          <div class="ig">
+            <div><label>Câu / cụm học sinh thấy</label><input class="input" data-f="dispO" value="${esc(dispO(e))}"></div>
+            <div><label>Dạng sửa</label><input class="input" data-f="dispC" value="${esc(e.dispC ?? e.corr)}"></div>
+            <div class="full"><label>Nhóm lỗi</label><select class="input" data-f="cat">${catOptions(e.cat)}</select></div>
+            <div class="full"><label>Giải thích (EN)</label><input class="input" data-f="en" value="${esc(e.en)}"></div>
+            <div class="full"><label>Giải thích (VI)</label><input class="input" data-f="vi" value="${esc(e.vi)}"></div>
+            <div class="full"><label>Ví dụ (khác bài viết)</label><input class="input" data-f="ex" value="${esc(e.ex)}"></div>
+          </div>
+          <button class="btn btn-sm del" data-del="${e.id}">Xóa lỗi</button>
+        </div>`).join('') : '<p class="tiny">Không có mục nào. Có thể thêm lỗi thủ công bên dưới.</p>'}
+      <button class="btn btn-primary" id="applyTeacher">Cập nhật phản hồi học sinh</button>
+    </div>
+    <div class="sec">
+      <h4>Thêm lỗi thủ công</h4>
+      <div class="field"><label class="lbl" for="mPhrase">Cụm từ sai (chép chính xác từ bài viết)</label><input class="input" id="mPhrase" placeholder="e.g. I was tired, I went"></div>
+      <div class="field"><label class="lbl" for="mOcc">Lần xuất hiện (1 = lần đầu)</label><input class="input" id="mOcc" type="number" min="1" value="1"></div>
+      <div class="field"><label class="lbl" for="mCorr">Dạng đúng</label><input class="input" id="mCorr" placeholder="e.g. I was tired, so I went (để trống nếu cần xóa từ)"></div>
+      <div class="field"><label class="lbl" for="mCat">Nhóm lỗi</label><select class="input" id="mCat">${catOptions('CS')}</select></div>
+      <div class="field"><label class="lbl" for="mEn">Quy tắc / gợi ý tiếng Anh</label><input class="input" id="mEn" placeholder="A comma alone cannot join two sentences."></div>
+      <div class="field"><label class="lbl" for="mVi">Giải thích tiếng Việt (không bắt buộc)</label><input class="input" id="mVi"></div>
+      <div class="field"><label class="lbl" for="mEx">Ví dụ mới (không bắt buộc)</label><input class="input" id="mEx"></div>
+      <button class="btn" id="mAdd">+ Thêm lỗi</button>
+      <div class="status" id="mStatus" role="status"></div>
+    </div>`;
+
+  $$('.item').forEach(div => {
+    const e = state.errors.find(x => x.id == div.dataset.id);
+    div.querySelectorAll('[data-f]').forEach(inp => {
+      const ev = inp.type === 'checkbox' || inp.tagName === 'SELECT' ? 'change' : 'input';
+      inp.addEventListener(ev, () => {
+        const f = inp.dataset.f;
+        if (f === 'accepted'){ e.accepted = inp.checked; div.classList.toggle('off', !inp.checked); }
+        else if (f === 'cat'){ e.cat = inp.value; }
+        else e[f] = inp.value;
+      });
+    });
+  });
+  $$('[data-del]').forEach(b => b.addEventListener('click', () => { state.errors = state.errors.filter(e => e.id != b.dataset.del); renderTeacher(); }));
+  $('#applyTeacher').addEventListener('click', () => { state.tab = 'student'; render(); });
+  $('#mAdd').addEventListener('click', addManual);
+}
+
+function findNth(text, phrase, n){
+  let idx = -1, from = 0;
+  for (let i = 0; i < n; i++){ idx = text.indexOf(phrase, from); if (idx < 0) return -1; from = idx + 1; }
+  return idx;
+}
+function addManual(){
+  const phrase = $('#mPhrase').value; const n = Math.max(1, parseInt($('#mOcc').value, 10) || 1);
+  if (!phrase.trim()){ setStatus('#mStatus', 'Hãy nhập cụm từ sai.', 'bad'); return; }
+  const idx = findNth(state.text, phrase, n);
+  if (idx < 0){ setStatus('#mStatus', 'Không tìm thấy cụm từ này trong bài (kiểm tra chính tả, dấu câu, lần xuất hiện).', 'bad'); return; }
+  const cat = $('#mCat').value; const corr = $('#mCorr').value;
+  const ruleKey = {CONJ:'CONJc', SUB:'SUBb', DBL:'DBLa', REL:'RELr', CONN:'CONNm'}[cat] || cat;
+  const R = RULES[ruleKey] || RULES.OTHER;
+  const e = {id:state.nextId++, cat, start:idx, end:idx+phrase.length, orig:phrase, corr, dispC:corr,
+    en:$('#mEn').value.trim() || R.en, vi:$('#mVi').value.trim() || ($('#mEn').value.trim() ? '' : R.vi), ex:$('#mEx').value.trim() || ($('#mEn').value.trim() ? '' : R.ex),
+    source:'manual', accepted:true};
+  state.errors = state.errors.filter(x => !(e.start < x.end && x.start < e.end));
+  state.errors.push(e);
+  renderTeacher();
+  setStatus('#mStatus', 'Đã thêm lỗi. Bấm “Cập nhật phản hồi học sinh” để xem kết quả.', 'ok');
+}
+
+function renderPractice(){
+  const fc = focusCats();
+  const prompts = (fc.length ? fc : ['RO','CS']).map(c => `<div class="prompt-card"><strong>${esc(CATS[c].en)}</strong>${esc(PRACTICE[c])}</div>`).join('');
+  $('#tabBody').innerHTML = `
+    <div class="sec">
+      <h4>1. Revision · Viết lại bài</h4>
+      <p class="hint" style="margin:0 0 14px">Học sinh xem phản hồi, tự thử cách nối / tách câu rồi kiểm tra lại đúng trọng tâm ban đầu. Không cần viết câu quá dài — câu ghép/phức đúng quan trọng hơn câu phức tạp.</p>
+      <div class="field"><label class="lbl" for="learned">What did you learn? (optional)</label><textarea class="input" id="learned" placeholder="e.g. A comma alone cannot join two sentences. I need , and / , but / , so."></textarea></div>
+      <div class="field"><label class="lbl" for="revised">Your revised writing</label><textarea class="input" id="revised" placeholder="Write your revised text here..." style="min-height:150px"></textarea></div>
+      <div class="btn-row"><button class="btn" id="copyOrig">Chép bản gốc để sửa</button><button class="btn btn-primary" id="checkRev">Kiểm tra bản sửa</button></div>
+      <div id="revResult"></div>
+    </div>
+    <div class="sec">
+      <h4>2. New writing · Củng cố</h4>
+      <p class="hint" style="margin:0 0 12px">Viết câu mới, không chỉ sao chép câu đã sửa.</p>
+      ${prompts}
+      <div class="field"><label class="lbl" for="newS">Your new sentences</label><textarea class="input" id="newS" placeholder="Try the same sentence patterns in new sentences..." style="min-height:130px"></textarea></div>
+      <button class="btn btn-primary" id="checkNew">Kiểm tra câu mới</button>
+      <div id="newResult"></div>
+    </div>`;
+  if (state.revised) $('#revised').value = state.revised;
+  if (state.newS) $('#newS').value = state.newS;
+  $('#revised').addEventListener('input', e => state.revised = e.target.value);
+  $('#newS').addEventListener('input', e => state.newS = e.target.value);
+  $('#copyOrig').addEventListener('click', () => { $('#revised').value = state.revised = state.text; });
+  $('#checkRev').addEventListener('click', () => {
+    const t = $('#revised').value; const out = $('#revResult');
+    if (!t.trim()){ out.innerHTML = '<div class="result-box mid">Hãy viết bản sửa trước.</div>'; return; }
+    if (t.trim() === state.text.trim()){ out.innerHTML = '<div class="result-box mid">Bản sửa vẫn giống bản gốc. Hãy thử sửa các phần được đánh dấu.</div>'; return; }
+    const before = feedbackItems().length;
+    const after = detect(t).filter(e => fc.includes(e.cat));
+    const good = after.length === 0;
+    out.innerHTML = `<div class="result-box ${good ? 'good' : 'mid'}">
+      <strong>${good ? 'Well done! ' : 'Good progress. '}</strong>Focus items: ${before} → ${after.length}.
+      ${after.length ? `<ul>${after.map(e => `<li><b>${e.cat}</b> · “${esc(dispO(e))}” — ${esc(e.en)}</li>`).join('')}</ul>` : '<br>The local checker found no focus errors. Ask your teacher to read it too.'}
+      </div>${mixHTML(mixOf(t), 'Sentence mix · Bản sửa')}`;
+  });
+  $('#checkNew').addEventListener('click', () => {
+    const t = $('#newS').value; const out = $('#newResult');
+    if (!t.trim()){ out.innerHTML = '<div class="result-box mid">Hãy viết câu mới trước.</div>'; return; }
+    const errs = detect(t).filter(e => fc.includes(e.cat) || ['RO','CS','FRAG'].includes(e.cat));
+    const mx = mixOf(t);
+    const varied = mx.comp + mx.cx + mx.cc;
+    const good = errs.length === 0 && varied > 0;
+    out.innerHTML = `<div class="result-box ${good ? 'good' : 'mid'}">
+      <strong>${good ? 'Nice work! ' : 'Keep going. '}</strong>You wrote ${mx.total} sentence(s): ${varied} compound / complex.
+      ${errs.length ? `<ul>${errs.map(e => `<li><b>${e.cat}</b> · “${esc(dispO(e))}” — ${esc(e.en)}</li>`).join('')}</ul>` : varied ? '<br>No sentence-joining errors found by the local checker.' : '<br>Try joining two ideas with , and / , but / , so or because / when.'}
+      </div>${mixHTML(mx, 'Sentence mix · Câu mới')}`;
+  });
+}
+
+/* ---------- Copy / Print ---------- */
+function plainFeedback(){
+  const items = feedbackItems(); const vi = showVi(); const mode = els.mode.value;
+  const L = [];
+  const name = els.name.value.trim();
+  L.push('SENTENCE BUILDER FEEDBACK' + (name ? ' — ' + name : ''));
+  if (els.task.value.trim()) L.push('Task: ' + els.task.value.trim());
+  L.push('Focus: ' + focusCats().map(c => `${c} (${CATS[c].en})`).join(', '));
+  const mx = mixOf(state.text);
+  L.push(`Sentence mix: ${mx.simple} simple, ${mx.comp} compound, ${mx.cx} complex, ${mx.cc} compound-complex`);
+  L.push('');
+  items.forEach((e, i) => {
+    L.push(`${i+1}. [${e.cat}] ${CATS[e.cat].en}`);
+    if (mode === 'indirect'){ L.push(`   Look again: ${dispO(e)}`); return; }
+    L.push(`   Your writing: ${dispO(e)}`);
+    if (mode !== 'meta') L.push(`   Better: ${dispC(e)}`);
+    if (mode !== 'direct'){ L.push(`   Why: ${e.en}`); if (vi && e.vi) L.push(`   (VI) ${e.vi}`); if (e.ex) L.push(`   Example: ${e.ex}`); }
+  });
+  if (!items.length) L.push('No focus errors found.');
+  return L.join('\n');
+}
+async function copyText(t){
+  try { await navigator.clipboard.writeText(t); return true; }
+  catch { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove(); return ok; }
+}
+$('#copyBtn').addEventListener('click', async () => { const ok = await copyText(plainFeedback()); flashBtn('#copyBtn', ok ? 'Đã chép ✓' : 'Lỗi'); });
+$('#printBtn').addEventListener('click', () => { if (state.tab !== 'student'){ state.tab = 'student'; render(); } setTimeout(() => window.print(), 50); });
+function flashBtn(sel, txt){ const b = $(sel); const o = b.textContent; b.textContent = txt; setTimeout(() => b.textContent = o, 1400); }
+
+/* ---------- AI ---------- */
+$('#copyPrompt').addEventListener('click', async () => {
+  const t = els.essay.value.trim();
+  if (!t){ setStatus('#aiStatus', 'Hãy nhập bài viết trước.', 'bad'); return; }
+  const cats = ORDER.map(c => `${c} = ${CATS[c].en}`).join('; ');
+  const p = `You are an English teacher giving written corrective feedback (Bitchener, 2019, Chapter 10) on a CEFR A2–B1 learner's writing.
+Lesson focus: compound and complex sentences (joining clauses).
+Find errors ONLY about sentence joining, using these categories: ${cats}.
+Rules: copy "original" EXACTLY from the text (short phrase, 1–8 words); "occurrence" = 1 for the first time that phrase appears; keep explanations short and simple; the example must be a NEW sentence, not from the text.
+Return JSON only, no other text:
+{"errors":[{"original":"...","occurrence":1,"correction":"...","category":"RO","explanation_en":"...","explanation_vi":"...","example":"..."}]}
+${els.task.value.trim() ? 'Task: ' + els.task.value.trim() + '\n' : ''}Learner text:
+"""${t}"""`;
+  const ok = await copyText(p);
+  setStatus('#aiStatus', ok ? 'Đã sao chép prompt (không kèm tên học sinh).' : 'Không sao chép được.', ok ? 'ok' : 'bad');
+});
+$('#importAi').addEventListener('click', () => {
+  const raw = $('#aiJson').value.trim();
+  if (!els.essay.value.trim()){ setStatus('#aiStatus', 'Hãy nhập bài viết trước.', 'bad'); return; }
+  let data;
+  try { data = JSON.parse(raw.replace(/^```(?:json)?|```$/g, '').trim()); } catch { setStatus('#aiStatus', 'JSON không hợp lệ.', 'bad'); return; }
+  const arr = Array.isArray(data) ? data : data.errors;
+  if (!Array.isArray(arr)){ setStatus('#aiStatus', 'Không tìm thấy mảng "errors".', 'bad'); return; }
+  if (!state.ran || state.text !== els.essay.value){ state.text = els.essay.value; state.errors = detect(state.text).map(e => ({...e, id:state.nextId++})); state.ran = true; }
+  let ok = 0, miss = 0;
+  arr.forEach(x => {
+    const o = String(x.original || ''); if (!o){ miss++; return; }
+    const idx = findNth(state.text, o, Math.max(1, +x.occurrence || 1));
+    if (idx < 0){ miss++; return; }
+    const cat = CATS[String(x.category || '').toUpperCase()] ? String(x.category).toUpperCase() : 'OTHER';
+    const e = {id:state.nextId++, cat, start:idx, end:idx+o.length, orig:o, corr:String(x.correction ?? ''), dispC:String(x.correction ?? ''),
+      en:String(x.explanation_en || x.explanation || RULES.OTHER.en), vi:String(x.explanation_vi || ''), ex:String(x.example || ''), source:'ai', accepted:true};
+    state.errors = state.errors.filter(y => !(e.start < y.end && y.start < e.end));
+    state.errors.push(e); ok++;
+  });
+  $('#copyBtn').disabled = $('#printBtn').disabled = false;
+  state.tab = 'teacher'; render();
+  setStatus('#aiStatus', `Đã nhập ${ok} lỗi AI${miss ? `, ${miss} mục không tìm thấy trong bài` : ''}. Hãy duyệt ở tab “Giáo viên kiểm tra”.`, ok ? 'ok' : 'bad');
+});
+
+// template for empty state
+const tpl = document.createElement('template'); tpl.id = 'emptyTpl'; tpl.innerHTML = els.body.innerHTML; document.body.appendChild(tpl);
+})();
+</script>
+</body>
+</html>
